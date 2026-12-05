@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!--
+  SECURITY: Content Security Policy.
+  No remote scripts, no plugins, no <base> hijacking, no form posts to other hosts,
+  no network calls to other origins. In production, send this (plus frame-ancestors,
+  HSTS, X-Content-Type-Options, Referrer-Policy, Permissions-Policy) as HTTP headers and review the policy against the deployed application. Scripts are external modules.
+-->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="description" content="Bright Nodes: find scholarships, fellowships and grants by deadline, country and study level, and learn from a student community.">
+<title>Bright Nodes | Scholarships, Learning & Student Community</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/main.css">
+</head>
+<body>
+<a class="skip" href="#main-content" id="skipLink">Skip to content</a>
+
+<div class="topbar">
+  <div class="container">
+    <span class="tagline">Scholarships · Fellowships · Grants · Learning community</span>
+    <div class="auth-area" id="authArea" aria-live="polite"></div>
+  </div>
+</div>
+
+<header class="site">
+  <div class="container">
+    <nav class="main" aria-label="Main">
+      <a class="brand" href="#home" aria-label="Bright Nodes home">
+        <svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#0d1b2a"/><path d="M12 27 L20 12 L29 25 Z" fill="none" stroke="#5f7896" stroke-width="2"/><circle cx="12" cy="27" r="4" fill="#fff"/><circle cx="29" cy="25" r="4" fill="#fff"/><circle cx="20" cy="12" r="5" fill="#f2a93b"/></svg>
+        Bright Nodes
+      </a>
+      <button class="menu-toggle" id="menuToggle" type="button" aria-expanded="false" aria-controls="navLinks">Menu</button>
+      <div class="navlinks" id="navLinks">
+        <a href="#explore">Explore</a>
+        <a href="#countries">Countries</a>
+        <a href="#forum">Forum</a>
+        <a href="#roadmap">Roadmap</a>
+        <a href="#about">About</a>
+        <a class="btn amber small" href="#explore">Find funding</a>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<p id="databaseStatus" class="container notice" role="status">Connecting to the scholarship database…</p>
+<main id="main-content" tabindex="-1">
+
+<!-- ===================== HOME ===================== -->
+<section class="page" data-page="home" hidden>
+  <div class="hero">
+    <div class="container hero-grid">
+      <div>
+        <p class="eyebrow light">Scholarships · Learning · Community</p>
+        <h1 tabindex="-1">Every learner is a node. <span class="hl">We light up the connections.</span></h1>
+        <p class="lead light">Bright Nodes helps students find scholarships, fellowships and grants, sorted by the nearest deadline, and connects them with applicants who have been through it.</p>
+        <form id="heroSearch" class="searchbox" role="search" novalidate>
+          <label class="sr-only" for="heroQ">Keyword</label>
+          <input id="heroQ" name="q" maxlength="80" placeholder="Scholarship, organization or field" autocomplete="off">
+          <label class="sr-only" for="heroCountry">Country</label>
+          <select id="heroCountry" name="country"><option value="">All countries</option></select>
+          <label class="sr-only" for="heroLevel">Study level</label>
+          <select id="heroLevel" name="level"><option value="">All study levels</option></select>
+          <button class="btn amber" type="submit">Search</button>
+        </form>
+        <div class="hero-stats" id="heroStats"></div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <svg viewBox="0 0 420 380">
+          <g stroke="#3a5577" stroke-width="1.5" fill="none">
+            <path d="M70 90 L190 60 L320 110 L360 230 L250 300 L120 290 L50 200 Z"/>
+            <path d="M70 90 L210 180 L320 110 M190 60 L210 180 L360 230 M50 200 L210 180 L250 300 M120 290 L210 180"/>
+          </g>
+          <g stroke="#f2a93b" stroke-width="2.5" fill="none" opacity=".85">
+            <path d="M50 200 L210 180 L320 110"/>
+          </g>
+          <g fill="#c3cfdd">
+            <circle cx="70" cy="90" r="7"/><circle cx="190" cy="60" r="8"/><circle cx="360" cy="230" r="8"/>
+            <circle cx="250" cy="300" r="7"/><circle cx="120" cy="290" r="8"/>
+          </g>
+          <circle class="node-pulse" cx="210" cy="180" r="26" fill="#f2a93b" opacity=".35"/>
+          <circle cx="210" cy="180" r="15" fill="#f2a93b"/>
+          <circle cx="50" cy="200" r="10" fill="#f2a93b"/>
+          <circle cx="320" cy="110" r="10" fill="#f2a93b"/>
+          <circle class="node-pulse" cx="320" cy="110" r="18" fill="#f2a93b" opacity=".3"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <div><p class="eyebrow">Closing soon</p><h2>Upcoming deadlines</h2></div>
+        <a class="btn ghost" href="#explore">See all scholarships</a>
+      </div>
+      <div id="featured" class="list"></div>
+    </div>
+  </section>
+
+  <section class="section white">
+    <div class="container">
+      <p class="eyebrow">What Bright Nodes does</p>
+      <h2>Discover, learn, connect</h2>
+      <div class="grid3" style="margin-top:22px">
+        <div class="card pillar">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="#b86e06" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></div>
+          <h3>Discover funding</h3>
+          <p>Filter scholarships by country, study level and funding type, and sort by the nearest deadline.</p>
+          <a class="btn small ghost" href="#explore">Explore</a>
+        </div>
+        <div class="card pillar teal">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="#0f7f73" stroke-width="2" aria-hidden="true"><path d="M4 5h16v11H8l-4 4z"/></svg></div>
+          <h3>Connect with peers</h3>
+          <p>Ask questions and swap application experiences in a moderated student forum.</p>
+          <a class="btn small ghost" href="#forum">Visit forum</a>
+        </div>
+        <div class="card pillar">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="#b86e06" stroke-width="2" aria-hidden="true"><path d="M3 7l9-4 9 4-9 4z"/><path d="M7 9v5c0 2 10 2 10 0V9"/></svg></div>
+          <h3>Learn the process</h3>
+          <p>Coming next: guided learning paths for personal statements, references and interviews.</p>
+          <a class="btn small ghost" href="#roadmap">See roadmap</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <div><p class="eyebrow">Browse globally</p><h2>Scholarships by country</h2></div>
+        <a class="btn ghost" href="#countries">All countries</a>
+      </div>
+      <div id="homeCountries" class="grid4"></div>
+    </div>
+  </section>
+
+  <section class="container">
+    <div class="band">
+      <div><h2>Join the network</h2><p>Create a free account to save scholarships and start forum discussions.</p></div>
+      <a class="btn amber" href="#register" data-guest-only>Create an account</a>
+      <a class="btn amber" href="#account" data-member-only hidden>Go to my account</a>
+    </div>
+  </section>
+</section>
+
+<!-- ===================== EXPLORE ===================== -->
+<section class="page" data-page="explore" hidden>
+  <div class="pagehead"><div class="container">
+    <p class="eyebrow">Scholarship directory</p>
+    <h1 tabindex="-1">Explore scholarships</h1>
+    <p class="lead">Search by keyword, country, study level or funding type. Results are sorted by nearest deadline by default.</p>
+  </div></div>
+  <div class="section"><div class="container">
+    <form class="toolbar" id="filters" role="search" novalidate>
+      <label class="sr-only" for="fQ">Search</label>
+      <input id="fQ" name="q" type="search" maxlength="80" placeholder="Search by name, organization or keyword" autocomplete="off">
+      <label class="sr-only" for="fCountry">Country</label>
+      <select id="fCountry" name="country"><option value="">All countries</option></select>
+      <label class="sr-only" for="fLevel">Study level</label>
+      <select id="fLevel" name="level"><option value="">All study levels</option></select>
+      <label class="sr-only" for="fFunding">Funding type</label>
+      <select id="fFunding" name="funding"><option value="">All funding types</option></select>
+      <label class="sr-only" for="fSort">Sort by</label>
+      <select id="fSort" name="sort">
+        <option value="deadline">Deadline: soonest first</option>
+        <option value="country">Country A–Z</option>
+        <option value="title">Name A–Z</option>
+      </select>
+    </form>
+    <div class="results-bar">
+      <p class="muted" aria-live="polite"><strong id="resultCount">0</strong> opportunities found</p>
+      <label class="check"><input type="checkbox" id="fOpenOnly" checked> Hide closed opportunities</label>
+    </div>
+    <div id="scholarshipList" class="list"></div>
+  </div></div>
+</section>
+
+<!-- ===================== COUNTRIES ===================== -->
+<section class="page" data-page="countries" hidden>
+  <div class="pagehead"><div class="container">
+    <p class="eyebrow">Browse</p>
+    <h1 tabindex="-1">Scholarships by country</h1>
+    <p class="lead">This directory is generated from the scholarship records, so a new country appears as soon as a listing for it is added.</p>
+  </div></div>
+  <div class="section"><div class="container"><div id="countryGrid" class="grid4"></div></div></div>
+</section>
+
+<!-- ===================== FORUM ===================== -->
+<!-- #forum shows the category index; #forum-<slug> shows one category's conversations. -->
+<section class="page" data-page="forum" hidden>
+  <div class="pagehead"><div class="container">
+    <nav class="crumbs" aria-label="Breadcrumb" id="forumCrumbs" hidden><a href="#forum">Forum</a><span aria-hidden="true">›</span><span id="crumbCat" aria-current="page"></span></nav>
+    <p class="eyebrow" id="forumEyebrow">Community</p>
+    <h1 tabindex="-1" id="forumTitle">Bright Nodes forum</h1>
+    <p class="lead" id="forumLead"></p>
+    <div class="cat-stats" id="catStats" hidden></div>
+  </div></div>
+
+  <div id="forumIndex">
+    <div class="section"><div class="container">
+      <h2>Forum categories</h2>
+      <p class="muted">Select a category to read its conversations.</p>
+      <div id="forumCategories"></div>
+    </div></div>
+    <div class="section white"><div class="container split">
+      <div id="composerSlotIndex">
+        <div class="card composer" id="composerCard">
+          <h3 id="composerHeading">Start a discussion</h3>
+          <div id="postGuestNote" class="notice" hidden>You need to <a href="#login" data-compose-intent>log in</a> or <a href="#register" data-compose-intent>register</a> to post. Anything you type here is kept while you sign in.</div>
+          <div id="postMsg" class="notice" role="status" hidden></div>
+          <form id="threadForm" novalidate>
+            <div class="form-group"><label for="pCategory">Category</label><select id="pCategory" name="category"></select></div>
+            <div class="form-group"><label for="pTitle">Title <span class="counter" id="pTitleCount"></span></label><input id="pTitle" name="title" maxlength="120" required></div>
+            <div class="form-group"><label for="pBody">Message <span class="counter" id="pBodyCount"></span></label><textarea id="pBody" name="body" maxlength="2000" required></textarea></div>
+            <div class="hp" aria-hidden="true"><label for="pWebsite">Website</label><input id="pWebsite" name="website" tabindex="-1" autocomplete="off"></div>
+            <button class="btn primary" type="submit">Post discussion</button>
+            <p class="hint">Plain text only. Be kind, and don't share personal contact details.</p>
+          </form>
+        </div>
+      </div>
+      <div>
+        <div class="section-head"><div><h2>Latest discussions</h2></div>
+          <label class="sr-only" for="postFilter">Filter by category</label>
+          <select id="postFilter" class="auto-width"><option value="">All categories</option></select>
+        </div>
+        <div id="communityPosts" class="list"></div>
+      </div>
+    </div></div>
+  </div>
+
+  <div id="forumCategoryView" hidden>
+    <div class="section"><div class="container split threads-first">
+      <div id="composerSlotCat"></div>
+      <div>
+        <div class="section-head">
+          <div><h2 id="catThreadsHeading">Conversations</h2><p class="muted" id="catThreadsSub"></p></div>
+          <div><label class="sr-only" for="catJump">Switch category</label><select id="catJump" class="auto-width"></select></div>
+        </div>
+        <div id="categoryThreads" class="list"></div>
+      </div>
+    </div></div>
+  </div>
+</section>
+
+<!-- ===================== ROADMAP ===================== -->
+<section class="page" data-page="roadmap" hidden>
+  <div class="pagehead"><div class="container">
+    <p class="eyebrow">Product roadmap</p>
+    <h1 tabindex="-1">What's live and what's next</h1>
+    <p class="lead">Each feature is a module behind a flag in the app config, so a new one can be switched on without changing the rest of the site.</p>
+  </div></div>
+  <div class="section"><div class="container"><div id="roadmapList" class="grid2"></div></div></div>
+</section>
+
+<!-- ===================== ABOUT ===================== -->
+<section class="page" data-page="about" hidden>
+  <div class="pagehead"><div class="container">
+    <p class="eyebrow">About Bright Nodes</p>
+    <h1 tabindex="-1">A scholarship database with a learning community built around it.</h1>
+    <p class="lead">Finding funding is easier when you can see what's out there, and when you can talk to people who've applied before.</p>
+  </div></div>
+  <div class="section"><div class="container grid3">
+    <div class="card"><h3>Structured discovery</h3><p>Every listing has a country, study level, funding type and deadline, so students can filter and compare opportunities side by side.</p></div>
+    <div class="card"><h3>Community support</h3><p>The forum lets applicants ask questions, share what worked and help the people applying after them.</p></div>
+    <div class="card"><h3>Built to grow</h3><p>Scholarship listings are loaded from a local SQLite database through a Python API. Accounts and forum data remain browser-local.</p></div>
+  </div></div>
+  <div class="section white"><div class="container">
+    <p class="eyebrow">Trust &amp; safety</p>
+    <h2>How this prototype handles security</h2>
+    <div class="grid2" style="margin-top:20px">
+      <div class="card"><h3>Passwords</h3><p>Passwords are never stored. Each one is salted and hashed in the browser (PBKDF2-SHA-256, 210,000 iterations), and hashes are compared in constant time.</p></div>
+      <div class="card"><h3>Untrusted content</h3><p>Every piece of user or listing text goes onto the page as plain text, never as HTML, which closes off cross-site scripting. Inputs are validated and length-limited.</p></div>
+      <div class="card"><h3>Abuse limits</h3><p>Repeated failed logins trigger a lockout, posting has a cooldown, bots are caught by honeypot fields, and login errors are generic so they don't reveal which accounts exist.</p></div>
+      <div class="card"><h3>Sessions &amp; privacy</h3><p>Sessions expire after 30 minutes of inactivity and end when the tab closes. Activity history is private to each member, can be paused or cleared at any time, and is erased along with the account.</p></div>
+    </div>
+    <p class="hint" style="margin-top:16px">Prototype note: accounts live only in this browser. The production build moves authentication to a server, with Argon2id hashing, HttpOnly cookies, CSRF tokens and server-side validation.</p>
+  </div></div>
+</section>
+
+<!-- ===================== LOGIN ===================== -->
+<section class="page" data-page="login" hidden>
+  <div class="container"><div class="auth-wrap"><div class="auth-card">
+    <p class="eyebrow">Welcome back</p>
+    <h1 tabindex="-1" class="auth-title">Member login</h1>
+    <div id="loginMsg" class="notice" role="alert" hidden></div>
+    <form id="loginForm" novalidate>
+      <div class="form-group"><label for="lEmail">Email</label><input id="lEmail" name="email" type="email" maxlength="254" autocomplete="username" required></div>
+      <div class="form-group"><label for="lPassword">Password</label><input id="lPassword" name="password" type="password" maxlength="128" autocomplete="current-password" required></div>
+      <div class="hp" aria-hidden="true"><label for="lWebsite">Website</label><input id="lWebsite" name="website" tabindex="-1" autocomplete="off"></div>
+      <button class="btn primary block" type="submit">Log in</button>
+    </form>
+    <p>New here? <a href="#register"><strong>Create an account</strong></a></p>
+  </div></div></div>
+</section>
+
+<!-- ===================== REGISTER ===================== -->
+<section class="page" data-page="register" hidden>
+  <div class="container"><div class="auth-wrap"><div class="auth-card">
+    <p class="eyebrow">Join the network</p>
+    <h1 tabindex="-1" class="auth-title">Create an account</h1>
+    <p class="muted">Register to save scholarships and start forum discussions.</p>
+    <div id="registerMsg" class="notice" role="alert" hidden></div>
+    <form id="registerForm" novalidate>
+      <div class="form-group"><label for="rName">Full name</label><input id="rName" name="name" maxlength="60" autocomplete="name" required></div>
+      <div class="form-group"><label for="rEmail">Email</label><input id="rEmail" name="email" type="email" maxlength="254" autocomplete="email" required></div>
+      <div class="form-group"><label for="rPassword">Password</label><input id="rPassword" name="password" type="password" minlength="10" maxlength="128" autocomplete="new-password" aria-describedby="pwHint" required><span class="hint" id="pwHint">At least 10 characters, including a letter and a number.</span></div>
+      <div class="form-group"><label for="rConfirm">Confirm password</label><input id="rConfirm" name="confirm" type="password" maxlength="128" autocomplete="new-password" required></div>
+      <div class="form-group"><label class="check"><input type="checkbox" name="consent" id="rConsent" required> <span>I agree to the community guidelines and privacy notice.</span></label></div>
+      <div class="hp" aria-hidden="true"><label for="rWebsite">Website</label><input id="rWebsite" name="website" tabindex="-1" autocomplete="off"></div>
+      <button class="btn primary block" type="submit">Create account</button>
+    </form>
+    <p>Already a member? <a href="#login"><strong>Log in</strong></a></p>
+  </div></div></div>
+</section>
+
+<!-- ===================== ACTIVITY (members only) ===================== -->
+<section class="page" data-page="activity" hidden>
+  <div class="pagehead"><div class="container">
+    <p class="eyebrow">My activity</p>
+    <h1 tabindex="-1">Your scholarship &amp; funding history</h1>
+    <p class="lead">Every scholarship you have viewed, saved or removed, and every forum discussion you have posted or marked helpful, in one place. Only you can see this page.</p>
+    <p class="muted" id="activitySummary"></p>
+  </div></div>
+  <div class="section"><div class="container">
+    <form class="toolbar toolbar-3" id="activityFilters" role="search" novalidate>
+      <label class="sr-only" for="aQ">Search your activity</label>
+      <input id="aQ" type="search" maxlength="80" placeholder="Search your history by title or category" autocomplete="off">
+      <label class="sr-only" for="aType">Item type</label>
+      <select id="aType"><option value="">All items</option><option value="scholarship">Scholarships &amp; funding</option><option value="forum">Forum discussions</option></select>
+      <label class="sr-only" for="aAction">Interaction</label>
+      <select id="aAction"><option value="">Any interaction</option><option value="viewed">Viewed details</option><option value="saved">Saved</option><option value="unsaved">Removed from saved</option><option value="posted">Posted</option><option value="helpful">Marked helpful</option><option value="read">Read conversation</option><option value="replied">Replied</option><option value="deleted">Deleted post</option></select>
+    </form>
+    <div class="results-bar">
+      <p class="muted" aria-live="polite"><strong id="activityCount">0</strong> items</p>
+      <div class="activity-controls">
+        <label class="check"><input type="checkbox" id="aTrack" checked> Record my activity</label>
+        <button class="btn small danger" type="button" id="aClear">Clear history</button>
+      </div>
+    </div>
+    <div id="activityList" class="list"></div>
+    <p class="hint">Your history keeps up to 500 recent interactions, stays private to your account, and is deleted along with your account.</p>
+  </div></div>
+</section>
+
+<!-- ===================== ACCOUNT (members only) ===================== -->
+<section class="page" data-page="account" hidden>
+  <div class="pagehead"><div class="container">
+    <p class="eyebrow">My account</p>
+    <h1 tabindex="-1" id="accountTitle">Your dashboard</h1>
+    <p class="lead" id="accountMeta"></p>
+  </div></div>
+  <div class="section"><div class="container split">
+    <div class="card">
+      <h3>Account</h3>
+      <p id="accountEmail"></p>
+      <p class="hint">For your security, you're signed out after 30 minutes of inactivity.</p>
+      <div style="display:grid;gap:10px;margin-top:14px">
+        <a class="btn primary" href="#activity" id="activityLink">My activity <span id="activityBadge" class="badge"></span></a>
+        <button class="btn ghost" type="button" id="logoutBtn">Log out</button>
+        <button class="btn danger" type="button" id="deleteBtn">Delete my account &amp; data</button>
+      </div>
+    </div>
+    <div>
+      <h2>Saved scholarships</h2>
+      <div id="savedList" class="list"></div>
+    </div>
+  </div></div>
+</section>
+
+</main>
+
+<footer>
+  <div class="container">
+    <div class="footergrid">
+      <div>
+        <a class="brand" href="#home">
+          <svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#16283d"/><path d="M12 27 L20 12 L29 25 Z" fill="none" stroke="#5f7896" stroke-width="2"/><circle cx="12" cy="27" r="4" fill="#fff"/><circle cx="29" cy="25" r="4" fill="#fff"/><circle cx="20" cy="12" r="5" fill="#f2a93b"/></svg>
+          Bright Nodes
+        </a>
+        <p>Helping students find scholarships, learn how to apply, and connect with people who've done it before.</p>
+      </div>
+      <div><h4>Discover</h4><a href="#explore">All scholarships</a><a href="#countries">By country</a><a href="#roadmap">Roadmap</a></div>
+      <div><h4>Community</h4><a href="#forum">Forum</a><a href="#register">Register</a><a href="#login">Log in</a></div>
+      <div><h4>Company</h4><a href="#about">About</a><a href="#about">Trust &amp; safety</a></div>
+    </div>
+    <div class="footerbottom">
+      <span>© 2026 Bright Nodes. Prototype: scholarship listings and forum stats are illustrative demo content.</span>
+      <span id="buildInfo"></span>
+    </div>
+  </div>
+</footer>
+
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+
+<script type="module" src="assets/js/app.js"></script>
+</body>
+</html>
